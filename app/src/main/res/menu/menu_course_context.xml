@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/context_view_details"
+        android:title="View Details" />
+    <item
+        android:id="@+id/context_edit_course"
+        android:title="Edit Course" />
+    <item
+        android:id="@+id/context_delete_course"
+        android:title="Delete Course" />
+</menu>
