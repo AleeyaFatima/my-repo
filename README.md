@@ -1,6 +1,6 @@
 # SZABIST Student Portal — Android Application
 
-An Android mobile application for the **SZABIST Student Portal** built with **Java** and **XML**. The app provides student authentication, a tabbed dashboard with a navigation drawer, dynamic course management with `RecyclerView`, options/context/popup menus, academic results, attendance tracking, a student profile, settings, and a digital student identity card.
+An Android mobile application for the **SZABIST Student Portal** built with **Java** and **XML**. The app provides student authentication, a tabbed dashboard with a navigation drawer, SQLite-backed course management with `RecyclerView`, options/context/popup menus, REST API integration with offline-first sync, an in-app `WebView` browser, campus location directions, local notifications, and on-device Google ML Kit OCR document scanning.
 
 ---
 
@@ -8,16 +8,16 @@ An Android mobile application for the **SZABIST Student Portal** built with **Ja
 
 | # | Screen / Component | Description |
 |---|--------------------|-------------|
-| 1 | **Splash Screen** (`SplashActivity`) | Displays the SZABIST logo, app name, and tagline. Automatically navigates to Login after 2.5 seconds. |
-| 2 | **Login Screen** (`MainActivity`) | Username and password authentication with input validation and session state tracking. |
-| 3 | **Registration Screen** (`RegisterActivity`) | New student registration with Full Name, Student ID, Email, Password, and Confirm Password validation. |
-| 4 | **Forgot Password Screen** (`ForgotPasswordActivity`) | Accepts an email address, validates format, and navigates to Reset Password. |
-| 5 | **Reset Password Screen** (`ResetPasswordActivity`) | New Password and Confirm Password validation, returning to Login on success. |
-| 6 | **Dashboard** (`DashboardActivity`) | Hosts `TabLayout` + `ViewPager2` (Home, Courses, Results), a `NavigationView` drawer, and a `MaterialToolbar` with an Options Menu. |
-| 7 | **Student Profile** (`ProfileActivity`) | Displays student information with an Edit Contact Info dialog, Back to Dashboard, and Logout. |
-| 8 | **Student ID Card** (`CardActivity`) | Digital student identity card showing photo, university branding, and personal details. |
-| 9 | **Attendance** (`AttendanceActivity`) | Displays overall attendance and per-course attendance records derived from `CourseData`. |
-| 10 | **Settings** (`SettingsActivity`) | Dark Mode toggle, academic notification preferences, and course list reset. |
+| 1 | **Splash Screen** (`SplashActivity`) | Displays the SZABIST logo, applies saved Dark Mode, and auto-routes to Dashboard (if Remember Me is active) or Login. |
+| 2 | **Login Screen** (`MainActivity`) | Username/password authentication with **Remember Me** persistence via `SessionManager` (`SharedPreferences`). |
+| 3 | **Registration & Password Recovery** (`RegisterActivity`, `ForgotPasswordActivity`, `ResetPasswordActivity`) | Input-validated registration and password recovery flows. |
+| 4 | **Dashboard** (`DashboardActivity`) | `TabLayout` + `ViewPager2` (Home, Courses, Results), `DrawerLayout` + `NavigationView`, and `MaterialToolbar` Options Menu. |
+| 5 | **Courses** (`CoursesFragment`, `CourseAdapter`, `DatabaseHelper`) | SQLite-backed `RecyclerView` (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) with live search, Add Course FAB, Context Menu, Popup Menu, and Undo Snackbar. |
+| 6 | **Announcements & Cloud Sync** (`AnnouncementsActivity`, `ApiClient`) | REST API `GET` & `POST` JSON integration (`HttpURLConnection` + `org.json`) with offline-first SQLite caching. |
+| 7 | **SZABIST Website** (`WebPortalActivity`) | In-app `WebView` mini browser with URL bar, loading progress bar, error handling, and back-history navigation. |
+| 8 | **Campus Location** (`CampusLocationActivity`) | Displays SZABIST Islamabad Campus coordinates, map preview, and Google Maps directions launcher. |
+| 9 | **Document Scanner (OCR)** (`OcrScannerActivity`) | Uses **Google ML Kit Text Recognition** (`com.google.mlkit:text-recognition`) to extract text from gallery, camera, or sample document images. |
+| 10 | **Profile, ID Card, Attendance & Settings** (`ProfileActivity`, `CardActivity`, `AttendanceActivity`, `SettingsActivity`) | Persisted contact edits, digital student ID card, per-course attendance, Dark Mode toggle, and **Send Demo Notification** (`NotificationHelper`). |
 
 ### Demo Credentials
 
@@ -27,24 +27,23 @@ An Android mobile application for the **SZABIST Student Portal** built with **Ja
 
 ---
 
-## 🧩 Architecture Highlights
+## 🌐 REST API Endpoints (Tested in Postman & Android)
 
-- **Data Source (`Course` & `CourseData`)**: `Course` holds `courseName`, `courseCode`, `instructorName`, `creditHours`, and `courseDescription`. `CourseData` provides an `ArrayList<Course>` with the 9 Fall 2026 BSAI 5 - Section A courses (*Artificial Neural Networks*, *Knowledge Representation and Reasoning*, *Machine Learning*, *Mobile Application Development*, *Lab: Artificial Neural Networks*, *Lab: Machine Learning*, *Operating Systems*, *Entrepreneurship*, and *Lab: Operating Systems*).
-- **RecyclerView & `CourseAdapter`**: Displays courses dynamically in Material cards (`item_course.xml`) with `CourseViewHolder`, live search filtering, Add Course FAB, Undo Snackbar on deletion, `updateCourse()`, and `removeCourse()`.
-- **Menus**:
-  - **Options Menu (`menu_options.xml`)**: Settings, About dialog, and Logout.
-  - **Context Menu (`menu_course_context.xml`)**: Long-press on any course card for View Details, Edit Course, or Delete Course (with confirmation).
-  - **Popup Menu (`menu_course_popup.xml`)**: Tap the three-dot icon on any course card for View Details, Edit, or Delete.
-- **Tab Navigation (`DashboardPagerAdapter`)**: Smooth switching between `HomeFragment`, `CoursesFragment`, and `ResultsFragment`.
-- **Navigation Drawer (`menu_drawer.xml`, `nav_header.xml`)**: Displays student photo, name, and email, and navigates across Dashboard, My Courses, Attendance, Results, Student Profile, Student ID Card, Settings, and Logout.
+1. **Fetch Campus Announcements (`GET`)**
+   - URL: `https://jsonplaceholder.typicode.com/posts?_limit=6`
+   - Header: `Accept: application/json`
+   - Response: `200 OK` JSON array cached into SQLite `announcements` table.
+2. **Send Portal Feedback (`POST`)**
+   - URL: `https://jsonplaceholder.typicode.com/posts`
+   - Header: `Content-Type: application/json`
+   - Body: `{"title": "Course Sync Check", "body": "Aleeya Fatima - BSAI 5A", "userId": 1}`
+   - Response: `201 Created` JSON object.
 
 ---
 
 ## 🔧 Setup & Execution Instructions
 
 1. Open the project folder in **Android Studio**.
-2. In **Settings → Build, Execution, Deployment → Build Tools → Gradle**, ensure **Gradle JDK** is set to **JDK 17** (e.g., Temurin 17), as AGP `8.3.2` / Gradle `8.4` requires JDK 17.
-3. Wait for Gradle sync to complete (`compileSdk = 34`, `minSdk = 24`).
-4. Connect an Android device or start an Android Emulator (API 24+).
-5. Click **Run** (`▶`) or press `Shift + F10`.
-6. Log in with `Aleeya Fatima` / `aleeya27`.
+2. In **Settings → Build, Execution, Deployment → Build Tools → Gradle**, set **Gradle JDK** to **JDK 17** (`jbr-17` or `temurin-17`).
+3. Sync Gradle (`compileSdk = 34`, `minSdk = 24`) and run on an emulator or physical device (API 24+).
+4. Log in with `Aleeya Fatima` / `aleeya27`.

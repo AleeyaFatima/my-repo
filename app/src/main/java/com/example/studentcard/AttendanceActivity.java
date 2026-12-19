@@ -32,7 +32,7 @@ public class AttendanceActivity extends AppCompatActivity {
         LinearLayout container = findViewById(R.id.attendanceContainer);
         LayoutInflater inflater = LayoutInflater.from(this);
 
-        ArrayList<Course> courses = CourseData.getCourses();
+        ArrayList<Course> courses = new DatabaseHelper(this).getAllCourses();
         int[] attendedSamples = {28, 27, 29, 28, 14, 13, 26, 28, 14};
         int[] totalSamples = {30, 30, 30, 30, 15, 15, 30, 30, 15};
 

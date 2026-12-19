@@ -102,6 +102,15 @@
                 app:cornerRadius="12dp"
                 app:strokeColor="@color/primary" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTestNotification"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/primary"
+                android:text="Send Demo Notification"
+                app:cornerRadius="12dp" />
+
         </LinearLayout>
     </ScrollView>
 

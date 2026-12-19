@@ -31,14 +31,18 @@ public class CardActivity extends AppCompatActivity {
         tvCardEmergencyPhone = findViewById(R.id.tvCardEmergencyPhone);
         btnBack = findViewById(R.id.btnBack);
 
-        // Retrieve passed student data (with accurate defaults)
+        SessionManager sessionManager = new SessionManager(this);
+
+        // Retrieve passed student data (with persisted contact & accurate defaults)
         String name = getIntent().getStringExtra("STUDENT_NAME");
         String regNo = getIntent().getStringExtra("REG_NO");
         String uniName = getIntent().getStringExtra("UNI_NAME");
         String fatherName = getIntent().getStringExtra("FATHER_NAME");
         String program = getIntent().getStringExtra("PROGRAM");
-        String phone = getIntent().getStringExtra("PHONE");
-        String emergencyPhone = getIntent().getStringExtra("EMERGENCY_PHONE");
+        String phone = sessionManager.getPhone(getIntent().getStringExtra("PHONE") != null
+                ? getIntent().getStringExtra("PHONE") : "0301-6668865");
+        String emergencyPhone = sessionManager.getEmergencyPhone(getIntent().getStringExtra("EMERGENCY_PHONE") != null
+                ? getIntent().getStringExtra("EMERGENCY_PHONE") : "0345-5633510");
 
         // Set data to views
         tvCardName.setText(name != null ? name : "Aleeya Fatima");
@@ -46,8 +50,8 @@ public class CardActivity extends AppCompatActivity {
         tvCardUniName.setText(uniName != null ? uniName : "SZABIST ISLAMABAD");
         tvCardProgram.setText(program != null ? program : "BS AI (Artificial Intelligence)");
         tvCardFatherName.setText(fatherName != null ? fatherName : "Muhammad Altaf Khan");
-        tvCardPhone.setText(phone != null ? phone : "0301-6668865");
-        tvCardEmergencyPhone.setText(emergencyPhone != null ? emergencyPhone : "0345-5633510");
+        tvCardPhone.setText(phone);
+        tvCardEmergencyPhone.setText(emergencyPhone);
 
         // Back / Logout button action
         btnBack.setOnClickListener(v -> finish());

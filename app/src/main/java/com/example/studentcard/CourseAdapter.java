@@ -71,6 +71,15 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseView
     }
 
     /**
+     * Replaces all courses in the adapter (e.g., when reloading from SQLite).
+     */
+    public void replaceCourses(ArrayList<Course> newCourses) {
+        allCourses.clear();
+        allCourses.addAll(newCourses);
+        filter(currentQuery);
+    }
+
+    /**
      * Adds a new course to the underlying ArrayList and refreshes the RecyclerView.
      */
     public void addCourse(Course course) {

@@ -4,6 +4,7 @@ package com.example.studentcard;
  * Model class representing a university course in the SZABIST Student Portal.
  */
 public class Course {
+    private long id;
     private String courseName;
     private String courseCode;
     private String instructorName;
@@ -11,11 +12,24 @@ public class Course {
     private String courseDescription;
 
     public Course(String courseName, String courseCode, String instructorName, int creditHours, String courseDescription) {
+        this(-1, courseName, courseCode, instructorName, creditHours, courseDescription);
+    }
+
+    public Course(long id, String courseName, String courseCode, String instructorName, int creditHours, String courseDescription) {
+        this.id = id;
         this.courseName = courseName;
         this.courseCode = courseCode;
         this.instructorName = instructorName;
         this.creditHours = creditHours;
         this.courseDescription = courseDescription;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 
     public String getCourseName() {

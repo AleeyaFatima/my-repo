@@ -24,12 +24,13 @@ import com.google.android.material.textfield.TextInputEditText;
 import java.util.ArrayList;
 
 /**
- * Courses tab fragment displaying the dynamic RecyclerView list of enrolled courses
+ * Courses tab fragment displaying the SQLite-backed RecyclerView list of enrolled courses
  * with live search, Add Course FAB, Context Menu (long-press), Popup Menu (three-dot icon),
  * and Undo Snackbar on deletion.
  */
 public class CoursesFragment extends Fragment implements CourseAdapter.OnCourseActionListener {
 
+    private DatabaseHelper dbHelper;
     private ArrayList<Course> courses;
     private CourseAdapter adapter;
     private RecyclerView rvCourses;
@@ -54,7 +55,8 @@ public class CoursesFragment extends Fragment implements CourseAdapter.OnCourseA
         etSearchCourse = view.findViewById(R.id.etSearchCourse);
         FloatingActionButton fabAddCourse = view.findViewById(R.id.fabAddCourse);
 
-        courses = CourseData.getCourses();
+        dbHelper = new DatabaseHelper(requireContext());
+        courses = dbHelper.getAllCourses();
         adapter = new CourseAdapter(courses, this);
 
         rvCourses.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -76,6 +78,15 @@ public class CoursesFragment extends Fragment implements CourseAdapter.OnCourseA
         });
 
         fabAddCourse.setOnClickListener(v -> showAddCourseDialog());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (dbHelper != null && adapter != null) {
+            adapter.replaceCourses(dbHelper.getAllCourses());
+            updateSummary();
+        }
     }
 
     @Override
@@ -173,12 +184,13 @@ public class CoursesFragment extends Fragment implements CourseAdapter.OnCourseA
 
                     Course newCourse = new Course(name, code, instructor, credits,
                             description.isEmpty() ? "Course description not provided." : description);
+                    dbHelper.insertCourse(newCourse);
                     adapter.addCourse(newCourse);
                     updateSummary();
                     if (adapter.getItemCount() > 0) {
                         rvCourses.smoothScrollToPosition(adapter.getItemCount() - 1);
                     }
-                    Toast.makeText(requireContext(), name + " added", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), name + " saved to SQLite", Toast.LENGTH_SHORT).show();
                 })
                 .show();
     }
@@ -227,11 +239,18 @@ public class CoursesFragment extends Fragment implements CourseAdapter.OnCourseA
                         return;
                     }
 
-                    Course updated = new Course(name, code, instructor, credits,
-                            description.isEmpty() ? course.getCourseDescription() : description);
+                    Course updated = new Course(
+                            course.getId(),
+                            name,
+                            code,
+                            instructor,
+                            credits,
+                            description.isEmpty() ? course.getCourseDescription() : description
+                    );
+                    dbHelper.updateCourse(updated);
                     adapter.updateCourse(position, updated);
                     updateSummary();
-                    Toast.makeText(requireContext(), "Course updated", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Course updated in SQLite", Toast.LENGTH_SHORT).show();
                 })
                 .show();
     }
@@ -242,11 +261,13 @@ public class CoursesFragment extends Fragment implements CourseAdapter.OnCourseA
                 .setMessage("Are you sure you want to delete \"" + course.getCourseName() + "\" (" + course.getCourseCode() + ")?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (dialog, which) -> {
+                    dbHelper.deleteCourse(course.getId());
                     int masterIndex = adapter.removeCourse(position);
                     updateSummary();
                     if (getView() != null) {
                         Snackbar.make(getView(), course.getCourseName() + " deleted", Snackbar.LENGTH_LONG)
                                 .setAction("UNDO", v -> {
+                                    dbHelper.insertCourse(course);
                                     adapter.restoreCourse(course, masterIndex);
                                     updateSummary();
                                 })
@@ -258,7 +279,7 @@ public class CoursesFragment extends Fragment implements CourseAdapter.OnCourseA
 
     private void updateSummary() {
         int totalCount = courses.size();
-        int totalCredits = CourseData.getTotalCreditHours();
+        int totalCredits = dbHelper.getTotalCreditHours();
         tvCoursesSummary.setText("Fall 2026 BSAI 5 - Section A • " + totalCount + " Courses • " + totalCredits + " Cr. Hrs");
 
         if (adapter.getItemCount() == 0) {

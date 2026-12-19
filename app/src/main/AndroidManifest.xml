@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:icon="@drawable/ic_person"
@@ -51,6 +56,22 @@
         <!-- Attendance Screen -->
         <activity
             android:name=".AttendanceActivity"
+            android:exported="false" />
+        <!-- Campus Announcements & Cloud Sync Screen -->
+        <activity
+            android:name=".AnnouncementsActivity"
+            android:exported="false" />
+        <!-- SZABIST Web Portal (WebView) Screen -->
+        <activity
+            android:name=".WebPortalActivity"
+            android:exported="false" />
+        <!-- Campus Location Screen -->
+        <activity
+            android:name=".CampusLocationActivity"
+            android:exported="false" />
+        <!-- Document Scanner (ML Kit OCR) Screen -->
+        <activity
+            android:name=".OcrScannerActivity"
             android:exported="false" />
     </application>
 </manifest>

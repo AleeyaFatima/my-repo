@@ -1,9 +1,13 @@
 package com.example.studentcard;
 
+import android.Manifest;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 
@@ -12,9 +16,18 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
 /**
- * Portal Settings screen allowing theme, notification, and course data preferences.
+ * Portal Settings screen allowing theme, notification, course reset, and demo notification testing.
  */
 public class SettingsActivity extends AppCompatActivity {
+
+    private final ActivityResultLauncher<String> notificationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (isGranted) {
+                    sendDemoNotification();
+                } else {
+                    Toast.makeText(this, "Notification permission denied", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +47,7 @@ public class SettingsActivity extends AppCompatActivity {
         SwitchMaterial switchNotifications = findViewById(R.id.switchNotifications);
         SwitchMaterial switchCourseAlerts = findViewById(R.id.switchCourseAlerts);
         MaterialButton btnResetCourses = findViewById(R.id.btnResetCourses);
+        MaterialButton btnTestNotification = findViewById(R.id.btnTestNotification);
 
         switchDarkMode.setChecked(prefs.getBoolean("dark_mode", false));
         switchNotifications.setChecked(prefs.getBoolean("notifications_enabled", true));
@@ -57,8 +71,27 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         btnResetCourses.setOnClickListener(v -> {
-            CourseData.resetCourses();
-            Toast.makeText(this, "Default course list restored", Toast.LENGTH_SHORT).show();
+            new DatabaseHelper(this).restoreDefaultCourses();
+            Toast.makeText(this, "Default course list restored in SQLite", Toast.LENGTH_SHORT).show();
         });
+
+        btnTestNotification.setOnClickListener(v -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    && !NotificationHelper.hasNotificationPermission(this)) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            } else {
+                sendDemoNotification();
+            }
+        });
+    }
+
+    private void sendDemoNotification() {
+        NotificationHelper.showNotification(
+                this,
+                1001,
+                "SZABIST Portal Alert",
+                "Fall 2026 BSAI 5A: Results and course updates are now available."
+        );
+        Toast.makeText(this, "Notification sent!", Toast.LENGTH_SHORT).show();
     }
 }

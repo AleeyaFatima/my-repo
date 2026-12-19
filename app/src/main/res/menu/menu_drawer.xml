@@ -18,6 +18,22 @@
             android:icon="@drawable/ic_results"
             android:title="Results" />
         <item
+            android:id="@+id/nav_announcements"
+            android:icon="@drawable/ic_announcements"
+            android:title="Announcements &amp; Sync" />
+        <item
+            android:id="@+id/nav_web_portal"
+            android:icon="@drawable/ic_web"
+            android:title="SZABIST Website" />
+        <item
+            android:id="@+id/nav_campus_location"
+            android:icon="@drawable/ic_location"
+            android:title="Campus Location" />
+        <item
+            android:id="@+id/nav_ocr_scanner"
+            android:icon="@drawable/ic_scanner"
+            android:title="Document Scanner (OCR)" />
+        <item
             android:id="@+id/nav_profile"
             android:icon="@drawable/ic_profile"
             android:title="Student Profile" />

@@ -22,6 +22,7 @@ public class HomeFragment extends Fragment {
 
     private TextView tvStatCourses;
     private TextView tvStatCredits;
+    private DatabaseHelper dbHelper;
 
     @Nullable
     @Override
@@ -35,6 +36,7 @@ public class HomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         DashboardActivity activity = (DashboardActivity) requireActivity();
+        dbHelper = new DatabaseHelper(requireContext());
 
         TextView tvDashboardName = view.findViewById(R.id.tvDashboardName);
         TextView tvDashboardProgram = view.findViewById(R.id.tvDashboardProgram);
@@ -73,11 +75,12 @@ public class HomeFragment extends Fragment {
     }
 
     private void refreshStats() {
+        if (dbHelper == null) return;
         if (tvStatCourses != null) {
-            tvStatCourses.setText(String.valueOf(CourseData.getCourses().size()));
+            tvStatCourses.setText(String.valueOf(dbHelper.getAllCourses().size()));
         }
         if (tvStatCredits != null) {
-            tvStatCredits.setText(String.valueOf(CourseData.getTotalCreditHours()));
+            tvStatCredits.setText(String.valueOf(dbHelper.getTotalCreditHours()));
         }
     }
 }

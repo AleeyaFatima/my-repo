@@ -37,7 +37,7 @@ public class CourseData {
         return total;
     }
 
-    private static ArrayList<Course> createSampleCourses() {
+    public static ArrayList<Course> createSampleCourses() {
         ArrayList<Course> courses = new ArrayList<>();
 
         courses.add(new Course(

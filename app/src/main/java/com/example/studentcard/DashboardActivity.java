@@ -1,7 +1,6 @@
 package com.example.studentcard;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -154,6 +153,14 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
             startActivity(new Intent(this, AttendanceActivity.class));
         } else if (id == R.id.nav_results) {
             selectTab(2);
+        } else if (id == R.id.nav_announcements) {
+            startActivity(new Intent(this, AnnouncementsActivity.class));
+        } else if (id == R.id.nav_web_portal) {
+            startActivity(new Intent(this, WebPortalActivity.class));
+        } else if (id == R.id.nav_campus_location) {
+            startActivity(new Intent(this, CampusLocationActivity.class));
+        } else if (id == R.id.nav_ocr_scanner) {
+            startActivity(new Intent(this, OcrScannerActivity.class));
         } else if (id == R.id.nav_profile) {
             openProfile();
         } else if (id == R.id.nav_student_card) {
@@ -186,9 +193,7 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
     }
 
     public void performLogout() {
-        SharedPreferences prefs = getSharedPreferences("portal_prefs", MODE_PRIVATE);
-        prefs.edit().putBoolean("is_logged_in", false).apply();
-        CourseData.resetCourses();
+        new SessionManager(this).clearSession();
 
         Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, MainActivity.class);
